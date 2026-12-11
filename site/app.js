@@ -364,6 +364,38 @@ function refreshCandidates() { const input = qs('#stock-search'); const list = q
 function applySearch() { state.search = qs('#stock-search').value.trim(); state.industry = ''; qs('#search-candidates').classList.add('is-hidden'); renderStrategyContent(); }
 function clearSearch() { state.search = ''; state.industry = ''; qs('#stock-search').value = ''; refreshCandidates(); renderStrategyContent(); }
 function configureTrailingStop() { const buy = qs('#buy-price'), high = qs('#high-price'), percent = qs('#retracement-number'), range = qs('#retracement-range'); const result = qs('#trailing-results'), message = qs('#trailing-message'); const updateStep = input => { const value = Number(input.value); input.step = value < 10 ? .01 : value < 50 ? .05 : value < 100 ? .1 : value < 500 ? .5 : value < 1000 ? 1 : 5; }; const calculate = () => { updateStep(buy); updateStep(high); const cost=Number(buy.value), top=Number(high.value), ratio=Math.max(0,Math.min(100,Number(percent.value)||0))/100; if (!cost || !top) { result.classList.add('is-hidden'); message.textContent='請先輸入買入股價與目前最高點。'; return; } if (top <= cost) { result.classList.add('is-hidden'); message.textContent='目前最高價尚未超過買入價，尚無獲利可計算停利。'; return; } const max=top-cost, giveBack=max*ratio, stop=top-giveBack; qs('#stop-price').textContent=stop.toFixed(2); qs('#max-profit').textContent=max.toFixed(2); qs('#retracement-amount').textContent=giveBack.toFixed(2); qs('#final-profit').textContent=(stop-cost).toFixed(2); message.textContent=`目前設定：最多容許回吐最高帳面獲利的 ${Math.round(ratio*100)}%。`; result.classList.remove('is-hidden'); }; const recalculate = () => { percent.value=Math.max(0,Math.min(100,percent.value)); range.value=percent.value; calculate(); }; percent.addEventListener('input', recalculate); range.addEventListener('input', () => { percent.value=range.value; calculate(); }); [buy,high].forEach(input => input.addEventListener('input', calculate)); }
-function configureNavigation() { document.querySelectorAll('.nav-button').forEach(button => button.addEventListener('click', () => { const page=button.dataset.page; document.querySelectorAll('.nav-button').forEach(item => item.classList.toggle('is-active', item === button)); document.querySelectorAll('.page').forEach(item => item.classList.toggle('is-active', item.id === `${page}-page`)); })); }
+function configureNavigation() {
+  const nav = qs('#site-navigation');
+  const toggle = qs('.nav-toggle');
+  const buttons = nav.querySelectorAll('.nav-button');
+  const narrow = window.matchMedia('(max-width:780px)');
+  const setExpanded = expanded => toggle.setAttribute('aria-expanded', String(expanded));
+
+  toggle.addEventListener('click', () => setExpanded(toggle.getAttribute('aria-expanded') !== 'true'));
+  narrow.addEventListener('change', () => setExpanded(false));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setExpanded(false);
+      toggle.focus();
+    }
+  });
+
+  nav.addEventListener('click', () => {
+    if (toggle.getAttribute('aria-expanded') === 'true') {
+      setExpanded(false);
+      toggle.focus();
+    }
+  });
+  buttons.forEach(button => button.addEventListener('click', () => {
+    buttons.forEach(item => {
+      item.classList.toggle('is-active', item === button);
+      if (item === button) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.page').forEach(page => {
+      page.classList.toggle('is-active', page.id === button.dataset.page + '-page');
+    });
+  }));
+}
 async function init() { configureNavigation(); configureTrailingStop(); qs('#stock-search').addEventListener('input', refreshCandidates); qs('#stock-search').addEventListener('keydown', event => { if (event.key === 'Enter') applySearch(); }); qs('#search-apply').addEventListener('click', applySearch); qs('#search-clear').addEventListener('click', clearSearch); try { await loadFutures(); await loadIndex(); } catch (error) { qs('#load-error').textContent = `${error.message} 請用本機網站伺服器或 GitHub Pages 開啟，不要直接雙擊 index.html。`; qs('#load-error').classList.remove('is-hidden'); } }
 init();
