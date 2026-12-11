@@ -14,7 +14,7 @@
         <button class="nav-button is-active" data-page="stock">盤面選股</button>
         <button class="nav-button" data-page="trailing">移動停利</button>
         <button class="nav-button" data-page="warrant">權證計算機</button>
-        <a class="nav-link" href="https://run2940.github.io/310us-economic-calendar/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">美國重要數據公布日曆 ↗</a>
+        <a class="nav-link" href="https://run2940.github.io/310us-economic-calendar/" target="_blank" rel="noopener noreferrer">美國重要數據公布日曆 ↗</a>
         <button class="nav-button" data-page="related">相關網站</button>
       </nav>
     </header>
@@ -33,6 +33,36 @@
           </div>
         </section>
 
+        <div id="economic-calendar-banner">
+<style>
+      #economic-calendar-banner a.calendar-banner {
+        display:block; margin:.9rem 0; border:1px solid #bddbe2; border-radius:14px;
+        overflow:hidden; background:#eaf6f7; color:#173a50; text-decoration:none;
+      }
+      #economic-calendar-banner a.calendar-banner:hover { background:#def0f3; border-color:#78afb9; }
+      #economic-calendar-banner a.calendar-banner:focus-visible { outline:2px solid #125b83; outline-offset:3px; }
+      .calendar-banner-header { display:flex; justify-content:space-between; align-items:center;
+        flex-wrap:wrap; gap:.35rem 1rem; padding:.6rem 1rem;
+        background:linear-gradient(115deg,#125576,#166577); color:#fff; }
+      .calendar-banner-cta { font-size:.85rem; font-weight:700; }
+      .calendar-banner-body { display:block; padding:.8rem 1rem .95rem; overflow-wrap:anywhere; }
+      .calendar-banner-heading { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem .7rem; }
+      .calendar-banner-days:not([hidden]) { padding:.2rem .55rem; border-radius:999px;
+        background:#fff0bd; color:#614309; font-size:.85rem; font-weight:750; }
+      .calendar-banner-event { display:block; font-size:clamp(1.1rem, 2.5vw, 1.45rem); line-height:1.4; }
+      .calendar-banner-time:not([hidden]) { display:block; margin-top:.25rem; font-size:.875rem; }
+    </style>
+    <a class="calendar-banner" href="https://run2940.github.io/310us-economic-calendar/" target="_blank" rel="noopener noreferrer">
+      <span class="calendar-banner-header">
+        <strong>重大事件公布</strong>
+        <span class="calendar-banner-cta">查看日曆 ↗</span>
+      </span>
+      <span class="calendar-banner-body" aria-live="polite" aria-atomic="true">
+        <span class="calendar-banner-heading"><span class="calendar-banner-days" hidden></span><strong class="calendar-banner-event">查看美國重要數據公布日曆</strong></span>
+        <span class="calendar-banner-time" hidden></span>
+      </span>
+    </a>
+</div>
         <div id="load-error" class="notice is-hidden" role="alert"></div>
         <section class="control-panel">
           <div class="control-item">
@@ -130,6 +160,7 @@
         </details>
       </footer>
     </main>
+    <script src="economic-calendar-banner.js?v=countdown"></script>
     <script src="app.js?v=stock-selection"></script>
     <script src="warrant-link.js?v=20261012-1"></script>
   </body>
