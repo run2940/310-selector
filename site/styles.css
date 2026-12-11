@@ -66,3 +66,9 @@ main { margin:0 auto; max-width:1480px; padding:1.7rem 5vw 4rem; }.page { displa
 .stock-table tr[data-code] { cursor: pointer; }
 .stock-table tr.is-selected td { background: #e7eff6; }
 .deviation-filter { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .7rem; }
+
+.site-disclaimer { border-top:1px solid var(--line); color:#52677d; font-size:.85rem; line-height:1.65; margin-top:2rem; padding-top:1rem; }
+.site-disclaimer p { margin:0 0 .4rem; }
+.site-disclaimer summary { color:var(--ink); cursor:pointer; width:fit-content; }
+.site-disclaimer ul { margin:.5rem 0 0; padding-inline-start:1.4rem; }
+.site-disclaimer li + li { margin-top:.35rem; }
