@@ -4,8 +4,8 @@
 
   const calendarUrl = 'https://run2940.github.io/310us-economic-calendar/';
   const storageKey = '310-economic-calendar-v1';
-  const taiwanOffset = 8 * 60 * 60 * 1000;
-  const dayAt = now => new Date(now + taiwanOffset).toISOString().slice(0, 10);
+  const minute = 60 * 1000;
+  const refreshInterval = 30 * minute;
   const dateFormat = new Intl.DateTimeFormat('zh-TW', {
     timeZone: 'Asia/Taipei', month: 'long', day: 'numeric', weekday: 'short',
   });
@@ -21,7 +21,7 @@
     // The banner still works when storage is unavailable.
   }
   let events = [];
-  let attemptedDay = '';
+  let lastAttempt = 0;
   let loading = false;
   let timer;
   const listeners = new AbortController();
@@ -38,7 +38,18 @@
 
   if (Array.isArray(cached?.events)) {
     setEvents(cached.events);
-    attemptedDay = cached.day;
+    if (Number.isFinite(cached.fetchedAt) && cached.fetchedAt <= Date.now()) {
+      lastAttempt = cached.fetchedAt;
+    }
+  }
+
+  function formatCountdown(remainingMs) {
+    const minutes = Math.floor(remainingMs / minute);
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor(minutes / 60) % 24;
+    if (days > 0) return `還有 ${days} 天 ${hours} 小時`;
+    if (hours > 0) return `還有 ${hours} 小時 ${minutes % 60} 分鐘`;
+    return minutes > 0 ? `還有 ${minutes} 分鐘` : '不到 1 分鐘';
   }
 
   function update() {
@@ -48,7 +59,6 @@
       return;
     }
     const now = Date.now();
-    const day = dayAt(now);
     const next = events.find(event => event.at > now);
     const eventTitle = next ? `${next.star ? '★ ' : ''}${next.title}` : '查看美國重要數據公布日曆';
     const eventTime = next ? [
@@ -60,30 +70,33 @@
     if (time.textContent !== eventTime) time.textContent = eventTime;
     time.hidden = !next;
 
-    const midnight = Date.parse(`${day}T00:00:00+08:00`) + 86400000;
-    const days = next ? (Date.parse(dayAt(next.at)) - Date.parse(day)) / 86400000 : 0;
-    const countdownText = days === 0 ? '今天公布' : days === 1 ? '明天公布' : `還有 ${days} 天`;
+    const countdownText = next ? formatCountdown(next.at - now) : '';
     if (countdown.textContent !== countdownText) countdown.textContent = countdownText;
     countdown.hidden = !next;
-    timer = setTimeout(update, Math.min(midnight, next?.at ?? midnight) - now);
-    if (attemptedDay !== day && !loading) {
-      attemptedDay = day;
+    if (!loading && now - lastAttempt >= refreshInterval) {
+      lastAttempt = now;
       loading = true;
-      refresh(day);
+      refresh();
     }
+    const nextTick = next ? Math.min(next.at, now + minute) : Infinity;
+    const nextRefresh = loading ? Infinity : lastAttempt + refreshInterval;
+    const nextWake = Math.min(nextTick, nextRefresh);
+    if (Number.isFinite(nextWake)) timer = setTimeout(update, nextWake - now);
   }
 
-  async function refresh(day) {
+  async function refresh() {
     try {
       const response = await fetch(new URL('data.json', calendarUrl), {
         cache: 'no-cache',
+        priority: 'low',
         signal: AbortSignal.timeout(10000),
       });
       if (!response.ok) return;
       const payload = await response.json();
       if (!Array.isArray(payload.events)) return;
       setEvents(payload.events);
-      localStorage.setItem(storageKey, JSON.stringify({ day, events: payload.events }));
+      lastAttempt = Date.now();
+      localStorage.setItem(storageKey, JSON.stringify({ fetchedAt: lastAttempt, events: payload.events }));
     } catch {
       // Keep the last available events and the calendar link.
     } finally {
