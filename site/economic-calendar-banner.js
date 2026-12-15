@@ -60,7 +60,7 @@
     }
     const now = Date.now();
     const next = events.find(event => event.at > now);
-    const eventTitle = next ? `${next.star ? '★ ' : ''}${next.title}` : '查看美國重要數據公布日曆';
+    const eventTitle = next ? `${next.star ? '★ ' : ''}${next.title}` : '查看最新公布時程';
     const eventTime = next ? [
       `${dateFormat.format(next.at)} ${next.time}（台灣時間）`,
       next.session,
