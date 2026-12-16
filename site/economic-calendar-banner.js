@@ -4,15 +4,15 @@
 
   const calendarUrl = 'https://run2940.github.io/310us-economic-calendar/';
   const storageKey = '310-economic-calendar-v1';
-  const minute = 60 * 1000;
-  const refreshInterval = 30 * minute;
+  const second = 1000;
+  const refreshInterval = 30 * 60 * second;
   const dateFormat = new Intl.DateTimeFormat('zh-TW', {
     timeZone: 'Asia/Taipei', month: 'long', day: 'numeric', weekday: 'short',
   });
 
   const title = mount.querySelector('.calendar-banner-event');
   const countdown = mount.querySelector('.calendar-banner-days');
-  const time = mount.querySelector('.calendar-banner-time');
+  const eventList = mount.querySelector('.calendar-banner-events');
 
   let cached;
   try {
@@ -21,6 +21,7 @@
     // The banner still works when storage is unavailable.
   }
   let events = [];
+  let renderedNext;
   let lastAttempt = 0;
   let loading = false;
   let timer;
@@ -44,12 +45,40 @@
   }
 
   function formatCountdown(remainingMs) {
-    const minutes = Math.floor(remainingMs / minute);
-    const days = Math.floor(minutes / 1440);
-    const hours = Math.floor(minutes / 60) % 24;
-    if (days > 0) return `還有 ${days} 天 ${hours} 小時`;
-    if (hours > 0) return `還有 ${hours} 小時 ${minutes % 60} 分鐘`;
-    return minutes > 0 ? `還有 ${minutes} 分鐘` : '不到 1 分鐘';
+    const seconds = Math.ceil(remainingMs / second);
+    const days = Math.floor(seconds / 86400);
+    const clock = [Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60]
+      .map(value => String(value).padStart(2, '0')).join(':');
+    return `倒數 ${days ? `${days} 天 ` : ''}${clock}`;
+  }
+
+  function renderDay(next, now) {
+    const dayEvents = next ? events.filter(event => event.date === next.date) : [];
+    title.textContent = next
+      ? `${dateFormat.format(next.at)}（台灣時間） · 共 ${dayEvents.length} 項`
+      : '查看最新公布時程';
+    const rows = dayEvents.map(event => {
+      const row = document.createElement('span');
+      row.className = 'calendar-banner-row';
+      row.setAttribute('role', 'listitem');
+      const published = event.at <= now;
+      row.classList.toggle('is-published', published);
+      row.classList.toggle('is-next', event.at === next.at);
+
+      const time = document.createElement('strong');
+      time.textContent = event.time;
+      const description = document.createElement('span');
+      description.textContent = [
+        `${event.star ? '★ ' : ''}${event.title}`,
+        event.session,
+        event.estimated ? '預估日期' : '',
+        published ? '已公布' : '',
+      ].filter(Boolean).join(' · ');
+      row.append(time, description);
+      return row;
+    });
+    eventList.replaceChildren(...rows);
+    eventList.hidden = !next;
   }
 
   function update() {
@@ -60,15 +89,10 @@
     }
     const now = Date.now();
     const next = events.find(event => event.at > now);
-    const eventTitle = next ? `${next.star ? '★ ' : ''}${next.title}` : '查看最新公布時程';
-    const eventTime = next ? [
-      `${dateFormat.format(next.at)} ${next.time}（台灣時間）`,
-      next.session,
-      next.estimated ? '預估日期' : '',
-    ].filter(Boolean).join(' · ') : '';
-    if (title.textContent !== eventTitle) title.textContent = eventTitle;
-    if (time.textContent !== eventTime) time.textContent = eventTime;
-    time.hidden = !next;
+    if (next !== renderedNext) {
+      renderDay(next, now);
+      renderedNext = next;
+    }
 
     const countdownText = next ? formatCountdown(next.at - now) : '';
     if (countdown.textContent !== countdownText) countdown.textContent = countdownText;
@@ -78,7 +102,7 @@
       loading = true;
       refresh();
     }
-    const nextTick = next ? Math.min(next.at, now + minute) : Infinity;
+    const nextTick = next ? now + ((next.at - now) % second || second) : Infinity;
     const nextRefresh = loading ? Infinity : lastAttempt + refreshInterval;
     const nextWake = Math.min(nextTick, nextRefresh);
     if (Number.isFinite(nextWake)) timer = setTimeout(update, nextWake - now);

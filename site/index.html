@@ -51,16 +51,21 @@
       .calendar-banner-days:not([hidden]) { padding:.2rem .55rem; border-radius:999px;
         background:#fff0bd; color:#614309; font-size:.85rem; font-weight:750; }
       .calendar-banner-event { display:block; font-size:clamp(1.1rem, 2.5vw, 1.45rem); line-height:1.4; }
-      .calendar-banner-time:not([hidden]) { display:block; margin-top:.25rem; font-size:.875rem; }
+      .calendar-banner-events:not([hidden]) { display:grid; gap:.2rem; margin-top:.45rem; }
+      .calendar-banner-row { display:grid; grid-template-columns:auto minmax(0, 1fr);
+        column-gap:.65rem; padding:.3rem .45rem; border-radius:.4rem; font-size:.9rem; }
+      .calendar-banner-row.is-next { background:#fff0bd; color:#614309; }
+      .calendar-banner-row.is-published { color:#536773; }
+      .calendar-banner-days { font-variant-numeric:tabular-nums; }
     </style>
     <a class="calendar-banner" href="https://run2940.github.io/310us-economic-calendar/" target="_blank" rel="noopener noreferrer">
       <span class="calendar-banner-header">
         <strong>重大事件公布</strong>
         <span class="calendar-banner-cta">台美重大事件公佈日曆 ↗</span>
       </span>
-      <span class="calendar-banner-body" aria-live="polite" aria-atomic="true">
-        <span class="calendar-banner-heading"><span class="calendar-banner-days" hidden></span><strong class="calendar-banner-event">查看最新公布時程</strong></span>
-        <span class="calendar-banner-time" hidden></span>
+      <span class="calendar-banner-body">
+        <span class="calendar-banner-heading"><span class="calendar-banner-days" role="timer" hidden></span><strong class="calendar-banner-event">查看最新公布時程</strong></span>
+        <span class="calendar-banner-events" role="list" hidden></span>
       </span>
     </a>
 </div>
@@ -161,7 +166,7 @@
         </details>
       </footer>
     </main>
-    <script src="economic-calendar-banner.js?v=calendar-label" defer></script>
+    <script src="economic-calendar-banner.js?v=day-events" defer></script>
     <script src="app.js?v=mobile-nav"></script>
     <script src="warrant-link.js?v=20261012-1"></script>
   </body>
